@@ -137,8 +137,8 @@ function stageCover(state) {
     species: marlin,
     kg: 18.6,
     value: 540,
-    x: 880,
-    y: FIELD.waterY - 6,
+    x: 715,
+    y: FIELD.waterY - 34,
     stamina: 46,
     progress: 58,
     tension: 62,
@@ -146,7 +146,7 @@ function stageCover(state) {
     leaping: true,
     leapTimer: 0.3,
   };
-  state.bobber = { x: 880, y: FIELD.waterY, vx: 0, vy: 0, inWater: true };
+  state.bobber = { x: 715, y: FIELD.waterY, vx: 0, vy: 0, inWater: true };
   state.message = 'A Golden Hour Marlin is on the line!';
   state.messageTimer = 4;
 }

@@ -377,32 +377,48 @@ function drawFish(ctx, species, x, y, scale, flip, angle, kg) {
   ctx.rotate(angle || 0);
   ctx.scale(flip ? -1 : 1, 1);
 
-  // Tail fin (forked).
+  const isMarlin = sp.name === 'Golden Hour Marlin';
+
+  // Tail fin (forked, with a deep notch).
   ctx.fillStyle = body;
   ctx.beginPath();
   ctx.moveTo(-L * 0.42, 0);
-  ctx.lineTo(-L * 0.68, -Hh * 0.62);
-  ctx.quadraticCurveTo(-L * 0.58, 0, -L * 0.68, Hh * 0.62);
+  ctx.lineTo(-L * 0.72, -Hh * 0.68);
+  ctx.quadraticCurveTo(-L * 0.56, 0, -L * 0.72, Hh * 0.68);
   ctx.closePath();
   ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
-  // Dorsal fin.
+  // Dorsal fin (tall sail on the marlin).
   ctx.beginPath();
-  ctx.moveTo(-L * 0.18, -Hh * 0.42);
-  ctx.quadraticCurveTo(L * 0.02, -Hh * 0.85, L * 0.22, -Hh * 0.4);
-  ctx.quadraticCurveTo(L * 0.02, -Hh * 0.28, -L * 0.18, -Hh * 0.42);
+  if (isMarlin) {
+    ctx.moveTo(-L * 0.22, -Hh * 0.4);
+    ctx.quadraticCurveTo(-L * 0.02, -Hh * 1.45, L * 0.24, -Hh * 0.42);
+    ctx.quadraticCurveTo(L * 0.02, -Hh * 0.26, -L * 0.22, -Hh * 0.4);
+  } else {
+    ctx.moveTo(-L * 0.18, -Hh * 0.42);
+    ctx.quadraticCurveTo(L * 0.02, -Hh * 0.85, L * 0.22, -Hh * 0.4);
+    ctx.quadraticCurveTo(L * 0.02, -Hh * 0.28, -L * 0.18, -Hh * 0.42);
+  }
   ctx.fill();
+  ctx.stroke();
 
-  // Body: plump ellipse-ish path, nose at +x.
+  // Body: tapered path with a pointed snout at +x.
   ctx.beginPath();
-  ctx.moveTo(L * 0.5, 0);
-  ctx.quadraticCurveTo(L * 0.3, -Hh * 0.52, -L * 0.05, -Hh * 0.5);
-  ctx.quadraticCurveTo(-L * 0.42, -Hh * 0.3, -L * 0.46, 0);
-  ctx.quadraticCurveTo(-L * 0.42, Hh * 0.32, -L * 0.05, Hh * 0.5);
-  ctx.quadraticCurveTo(L * 0.3, Hh * 0.52, L * 0.5, 0);
+  ctx.moveTo(L * 0.56, 0);
+  ctx.quadraticCurveTo(L * 0.38, -Hh * 0.34, L * 0.12, -Hh * 0.48);
+  ctx.quadraticCurveTo(-L * 0.2, -Hh * 0.5, -L * 0.44, -Hh * 0.14);
+  ctx.quadraticCurveTo(-L * 0.48, 0, -L * 0.44, Hh * 0.14);
+  ctx.quadraticCurveTo(-L * 0.2, Hh * 0.5, L * 0.12, Hh * 0.48);
+  ctx.quadraticCurveTo(L * 0.38, Hh * 0.34, L * 0.56, 0);
   ctx.closePath();
   ctx.fillStyle = body;
   ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
   // Belly highlight along the lower half.
   ctx.save();
@@ -417,6 +433,20 @@ function drawFish(ctx, species, x, y, scale, flip, angle, kg) {
   ctx.ellipse(L * 0.05, -Hh * 0.3, L * 0.36, Hh * 0.16, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+
+  // Marlin bill: thin spike extending forward from the snout.
+  if (isMarlin) {
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.5, -Hh * 0.07);
+    ctx.lineTo(L * 0.91, -Hh * 0.01);
+    ctx.lineTo(L * 0.5, Hh * 0.07);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
 
   // Pectoral fin.
   ctx.fillStyle = body;
@@ -433,21 +463,22 @@ function drawFish(ctx, species, x, y, scale, flip, angle, kg) {
   ctx.arc(L * 0.22, 0, Hh * 0.34, -1.1, 1.1);
   ctx.stroke();
 
-  // Eye.
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(L * 0.34, -Hh * 0.12, Math.max(4, L * 0.055), 0, Math.PI * 2);
-  ctx.fill();
+  // Eye: small dark pupil with a tiny white highlight.
+  const eyeR = Math.max(2.5, L * 0.035);
   ctx.fillStyle = '#1c2430';
   ctx.beginPath();
-  ctx.arc(L * 0.36, -Hh * 0.12, Math.max(2.4, L * 0.03), 0, Math.PI * 2);
+  ctx.arc(L * 0.36, -Hh * 0.12, eyeR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(L * 0.36 - eyeR * 0.35, -Hh * 0.12 - eyeR * 0.35, eyeR * 0.32, 0, Math.PI * 2);
   ctx.fill();
 
   // Mouth.
   ctx.strokeStyle = 'rgba(0,0,0,0.3)';
   ctx.lineWidth = Math.max(2, L * 0.018);
   ctx.beginPath();
-  ctx.arc(L * 0.46, Hh * 0.08, L * 0.045, 0.4, 2.4);
+  ctx.arc(L * 0.5, Hh * 0.08, L * 0.04, 0.4, 2.4);
   ctx.stroke();
 
   ctx.restore();
@@ -815,9 +846,9 @@ function drawFlame(ctx, x, y, s) {
 
 function drawHud(ctx, state) {
   ctx.fillStyle = 'rgba(12,20,36,0.78)';
-  ctx.fillRect(0, 0, W, 60);
+  ctx.fillRect(0, 0, W, 64);
   ctx.fillStyle = 'rgba(255,209,102,0.9)';
-  ctx.fillRect(0, 60, W, 3);
+  ctx.fillRect(0, 64, W, 3);
 
   drawText(ctx, `Day ${state.day}`, 22, 31, 28, '#ffffff', 'left');
   drawText(ctx, timeLabel(state.timeOfDay), 150, 31, 24, '#ffe9a8', 'left');
@@ -837,17 +868,17 @@ function drawHud(ctx, state) {
   const barX = 955;
   const barW = 300;
   const frac = state.target > 0 ? clamp(state.dayValue / state.target, 0, 1) : 0;
-  drawText(ctx, `Day value ${state.dayValue} / ${state.target}`, barX + barW / 2, 16, 19, '#ffffff', 'center');
-  fillRoundRect(ctx, barX, 28, barW, 20, 10, 'rgba(255,255,255,0.22)');
+  drawText(ctx, `Day value ${state.dayValue} / ${state.target}`, barX + barW / 2, 22, 19, '#ffffff', 'center');
+  fillRoundRect(ctx, barX, 30, barW, 18, 9, 'rgba(255,255,255,0.22)');
   if (frac > 0) {
     const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
     grad.addColorStop(0, '#ffb84d');
     grad.addColorStop(1, '#ffd166');
-    fillRoundRect(ctx, barX, 28, Math.max(20, barW * frac), 20, 10, grad);
+    fillRoundRect(ctx, barX, 30, Math.max(18, barW * frac), 18, 9, grad);
   }
   ctx.strokeStyle = 'rgba(255,255,255,0.6)';
   ctx.lineWidth = 1.5;
-  roundRect(ctx, barX, 28, barW, 20, 10);
+  roundRect(ctx, barX, 30, barW, 18, 9);
   ctx.stroke();
 }
 
@@ -867,6 +898,11 @@ function drawDayLog(ctx, state) {
   roundRect(ctx, x, y, w, h, 16);
   ctx.stroke();
 
+  // Clip all panel content so nothing can draw outside the panel rect.
+  ctx.save();
+  roundRect(ctx, x, y, w, h, 16);
+  ctx.clip();
+
   drawText(ctx, 'Day Log', x + 20, y + 28, 27, '#2b2118', 'left');
   drawText(ctx, `Day ${state.day}`, x + w - 20, y + 28, 20, '#8a6d3f', 'right');
   ctx.strokeStyle = '#ecd9a8';
@@ -881,7 +917,7 @@ function drawDayLog(ctx, state) {
     drawText(ctx, 'Cast out and hook one!', x + w / 2, y + 140, 19, '#8a6d3f', 'center', 'normal');
   }
   entries.forEach((e, i) => {
-    const ry = y + 74 + i * 38;
+    const ry = y + 70 + i * 33;
     const rarity = RARITY[e.rarity] || RARITY.common;
     ctx.fillStyle = rarity.color;
     ctx.beginPath();
@@ -890,30 +926,49 @@ function drawDayLog(ctx, state) {
     ctx.strokeStyle = 'rgba(0,0,0,0.15)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    const name = e.name.length > 17 ? `${e.name.slice(0, 16)}…` : e.name;
-    drawText(ctx, name, x + 44, ry, 20, '#2b2118', 'left');
-    drawText(ctx, `${Number(e.kg).toFixed(1)} kg`, x + 196, ry, 19, '#6b5636', 'right', 'normal');
-    drawCoin(ctx, x + 222, ry, 8);
-    drawText(ctx, `${e.value}`, x + 236, ry, 20, '#a86e00', 'left');
+    // Weight column, right-aligned ending at x + w - 92. Measure it
+    // first so the name column can never run into it.
+    const kgText = `${Number(e.kg).toFixed(1)} kg`;
+    ctx.font = `normal 19px ${FONT}`;
+    const kgW = ctx.measureText(kgText).width;
+    // Name column: truncate with an ellipsis to fit the space left
+    // of the weight column (capped at ~150px).
+    const nameMaxW = Math.max(60, Math.min(150, x + w - 92 - kgW - 8 - (x + 44)));
+    ctx.font = `bold 19px ${FONT}`;
+    let name = String(e.name || '');
+    if (ctx.measureText(name).width > nameMaxW) {
+      while (name.length > 1 && ctx.measureText(`${name}…`).width > nameMaxW) {
+        name = name.slice(0, -1);
+      }
+      name = `${name}…`;
+    }
+    drawText(ctx, name, x + 44, ry, 19, '#2b2118', 'left');
+    drawText(ctx, kgText, x + w - 92, ry, 19, '#6b5636', 'right', 'normal');
+    // Coin column: icon + value, right-aligned ending at x + w - 14.
+    ctx.font = `bold 20px ${FONT}`;
+    const valueW = ctx.measureText(`${e.value}`).width;
+    drawCoin(ctx, x + w - 14 - valueW - 13, ry, 8);
+    drawText(ctx, `${e.value}`, x + w - 14, ry, 20, '#a86e00', 'right');
     if (e.sold) {
-      drawText(ctx, 'sold', x + w - 14, ry, 15, '#5a8a5a', 'right', 'normal');
+      drawText(ctx, 'sold', x + 44, ry + 12, 12, '#5a8a5a', 'left', 'normal');
     }
   });
 
-  const footY = y + h - 58;
+  const creelN = state.creel ? state.creel.length : 0;
   ctx.strokeStyle = '#ecd9a8';
   ctx.beginPath();
-  ctx.moveTo(x + 16, footY - 14);
-  ctx.lineTo(x + w - 16, footY - 14);
+  ctx.moveTo(x + 16, y + h - 92);
+  ctx.lineTo(x + w - 16, y + h - 92);
   ctx.stroke();
-  const creelN = state.creel ? state.creel.length : 0;
-  drawText(ctx, `Creel: ${creelN} fish • Day total: ${state.dayValue} coins`, x + w / 2, footY + 6, 19, '#2b2118', 'center');
+  drawText(ctx, `Creel: ${creelN} fish`, x + 20, y + h - 76, 18, '#2b2118', 'left');
+  drawText(ctx, `Day total: ${state.dayValue} coins`, x + 20, y + h - 54, 18, '#2b2118', 'left');
   if (creelN > 0) {
-    fillRoundRect(ctx, x + 72, footY + 22, w - 144, 30, 15, '#2e7d4f');
-    drawText(ctx, '[S] Sell creel', x + w / 2, footY + 38, 19, '#ffffff', 'center');
+    fillRoundRect(ctx, x + 72, y + h - 38, w - 144, 28, 14, '#2e7d4f');
+    drawText(ctx, '[S] Sell creel', x + w / 2, y + h - 24, 18, '#ffffff', 'center');
   } else {
-    drawText(ctx, 'Catch fish to fill the creel', x + w / 2, footY + 38, 17, '#8a6d3f', 'center', 'normal');
+    drawText(ctx, 'Catch fish to fill the creel', x + w / 2, y + h - 24, 16, '#8a6d3f', 'center', 'normal');
   }
+  ctx.restore();
 }
 
 function drawAimMarker(ctx, state) {
@@ -958,11 +1013,11 @@ function drawFightBars(ctx, state, cx, cy) {
   const fish = state.fish;
   if (!fish) return;
   const maxT = (LINES[state.lineTier] || LINES[0]).maxTension || 100;
-  const w = 440;
-  const h = 26;
+  const w = 420;
+  const h = 22;
 
   // Tension bar with green / yellow / red zones.
-  drawText(ctx, 'Tension', cx - w / 2, cy - 16, 22, '#ffffff', 'left');
+  drawText(ctx, 'Tension', cx - w / 2, cy - 14, 20, '#ffffff', 'left');
   const zones = [
     [0, 0.6, '#4caf50'],
     [0.6, 0.85, '#ffd166'],
@@ -988,8 +1043,8 @@ function drawFightBars(ctx, state, cx, cy) {
   ctx.fillRect(markerX - 2.5, cy, 5, h);
 
   // Reel progress bar.
-  const py = cy + h + 30;
-  drawText(ctx, 'Reel progress', cx - w / 2, py - 14, 22, '#ffffff', 'left');
+  const py = cy + h + 24;
+  drawText(ctx, 'Reel progress', cx - w / 2, py - 12, 20, '#ffffff', 'left');
   fillRoundRect(ctx, cx - w / 2, py, w, h, 10, 'rgba(0,0,0,0.45)');
   const prog = clamp((fish.progress || 0) / 100, 0, 1);
   if (prog > 0) {
@@ -998,16 +1053,17 @@ function drawFightBars(ctx, state, cx, cy) {
     grad.addColorStop(1, '#ffd166');
     fillRoundRect(ctx, cx - w / 2 + 3, py + 3, (w - 6) * prog, h - 6, 8, grad);
   }
-  drawText(ctx, `${Math.round(fish.progress || 0)}%`, cx + w / 2 + 14, py + h / 2, 22, '#ffd166', 'left');
+  drawText(ctx, `${Math.round(fish.progress || 0)}%`, cx + w / 2 + 12, py + h / 2, 20, '#ffd166', 'left');
 
-  drawText(ctx, 'Hold to reel — release when it runs!', cx, py + h + 24, 22, '#ffffff', 'center');
   if (fish.running) {
     const pulse = 0.75 + 0.25 * Math.sin(state.time * 14);
     ctx.save();
     ctx.globalAlpha = pulse;
-    fillRoundRect(ctx, cx - 110, py + h + 40, 220, 40, 20, '#e63946');
-    drawText(ctx, 'RUNNING!', cx, py + h + 61, 26, '#ffffff', 'center');
+    fillRoundRect(ctx, cx - 110, py + h + 10, 220, 36, 18, '#e63946');
+    drawText(ctx, 'RUNNING!', cx, py + h + 29, 24, '#ffffff', 'center');
     ctx.restore();
+  } else {
+    drawText(ctx, 'Hold to reel — release when it runs!', cx, py + h + 28, 20, '#ffffff', 'center');
   }
 }
 
@@ -1043,8 +1099,8 @@ function drawPhasePrompt(ctx, state) {
     drawText(ctx, 'STRIKE! (Space / click)', 0, 2, 38, '#ffffff', 'center');
     ctx.restore();
   } else if (phase === 'fight') {
-    fillRoundRect(ctx, cx - 300, 512, 600, 196, 20, 'rgba(12,20,36,0.78)');
-    drawFightBars(ctx, state, cx, 552);
+    fillRoundRect(ctx, 365, 552, 555, 148, 20, 'rgba(12,20,36,0.78)');
+    drawFightBars(ctx, state, 642, 582);
   }
 }
 
@@ -1075,7 +1131,7 @@ function drawCatchCard(ctx, state) {
   ctx.stroke();
 
   drawText(ctx, 'Caught!', x + w / 2, y + 34, 32, '#2b2118', 'center');
-  drawFish(ctx, species, x + w / 2, y + 118, 1.9, false, -0.08, kg);
+  drawFish(ctx, species, x + w / 2, y + 118, 2.185, false, -0.08, kg);
   drawText(ctx, species.name, x + w / 2, y + 196, 34, '#2b2118', 'center');
 
   // Rarity pill.
@@ -1099,15 +1155,15 @@ function drawCatchCard(ctx, state) {
 function drawBaitStatus(ctx, state) {
   const x = 18;
   const y = 596;
-  fillRoundRect(ctx, x, y, 330, 106, 14, 'rgba(12,20,36,0.78)');
+  fillRoundRect(ctx, x, y, 320, 106, 14, 'rgba(12,20,36,0.78)');
   const rod = RODS[state.rodTier] || RODS[0];
   const line = LINES[state.lineTier] || LINES[0];
   const bait = BAITS.find((b) => b.id === state.baitId) || BAITS[0];
   const baitCount = state.baitCounts ? state.baitCounts[bait.id] || 0 : 0;
-  drawText(ctx, `Rod: ${rod.name}`, x + 16, y + 24, 20, '#ffffff', 'left');
-  drawText(ctx, `Line: ${line.name}`, x + 16, y + 50, 20, '#ffffff', 'left');
-  drawText(ctx, `Bait: ${bait.name} x${baitCount}`, x + 16, y + 76, 20, '#ffe9a8', 'left');
-  drawText(ctx, 'Keys 1-4 switch bait • B shop', x + 16, y + 96, 16, 'rgba(255,255,255,0.75)', 'left', 'normal');
+  drawText(ctx, `Rod: ${rod.name}`, x + 16, y + 24, 19, '#ffffff', 'left');
+  drawText(ctx, `Line: ${line.name}`, x + 16, y + 50, 19, '#ffffff', 'left');
+  drawText(ctx, `Bait: ${bait.name} x${baitCount}`, x + 16, y + 76, 19, '#ffe9a8', 'left');
+  drawText(ctx, 'Keys 1-4 switch bait • B shop', x + 16, y + 96, 15, 'rgba(255,255,255,0.75)', 'left', 'normal');
 }
 
 function drawToast(ctx, state) {
@@ -1130,9 +1186,9 @@ function drawShop(ctx, state) {
   ctx.fillRect(0, 0, W, H);
 
   const x = 260;
-  const y = 92;
+  const y = 80;
   const w = 760;
-  const h = 536;
+  const h = 568;
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.45)';
   ctx.shadowBlur = 22;
@@ -1141,8 +1197,10 @@ function drawShop(ctx, state) {
   ctx.restore();
 
   drawText(ctx, 'Tackle Shop', x + 28, y + 38, 34, '#2b2118', 'left');
-  drawCoin(ctx, x + w - 150, y + 38, 13);
-  drawText(ctx, `coins: ${state.coins}`, x + w - 130, y + 39, 26, '#a86e00', 'left');
+  ctx.font = `bold 26px ${FONT}`;
+  const coinsW = ctx.measureText(`coins: ${state.coins}`).width;
+  drawCoin(ctx, x + w - 28 - coinsW - 20, y + 38, 13);
+  drawText(ctx, `coins: ${state.coins}`, x + w - 28, y + 39, 26, '#a86e00', 'right');
   ctx.strokeStyle = '#ecd9a8';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -1152,19 +1210,19 @@ function drawShop(ctx, state) {
 
   const items = state.shopItems || [];
   items.forEach((item, i) => {
-    const ry = y + 82 + i * 46;
+    const ry = y + 88 + i * 41;
     const selected = i === state.shopCursor;
     if (selected) {
-      fillRoundRect(ctx, x + 16, ry - 20, w - 32, 42, 12, '#ffd166');
+      fillRoundRect(ctx, x + 16, ry - 21, w - 32, 42, 12, '#ffd166');
       ctx.strokeStyle = '#d9a83f';
       ctx.lineWidth = 2.5;
-      roundRect(ctx, x + 16, ry - 20, w - 32, 42, 12);
+      roundRect(ctx, x + 16, ry - 21, w - 32, 42, 12);
       ctx.stroke();
     }
     const kindLabel = item.kind === 'rod' ? 'Rod' : item.kind === 'line' ? 'Line' : 'Bait';
-    drawText(ctx, kindLabel, x + 32, ry + 1, 17, selected ? '#6b4a00' : '#8a6d3f', 'left');
-    drawText(ctx, item.name, x + 92, ry + 1, 22, '#2b2118', 'left');
-    drawText(ctx, item.detail || '', x + 92, ry + 19, 16, '#6b5636', 'left', 'normal');
+    drawText(ctx, kindLabel, x + 32, ry - 3, 17, selected ? '#6b4a00' : '#8a6d3f', 'left');
+    drawText(ctx, item.name, x + 92, ry - 3, 22, '#2b2118', 'left');
+    drawText(ctx, item.detail || '', x + 92, ry + 14, 15, '#6b5636', 'left', 'normal');
 
     let rightText = `${item.price}`;
     let rightColor = '#a86e00';
@@ -1175,25 +1233,25 @@ function drawShop(ctx, state) {
       if (item.index === state.lineTier) { rightText = 'Equipped'; rightColor = '#2e7d4f'; }
       else if (item.index < state.lineTier) { rightText = 'Owned'; rightColor = '#5a8a5a'; }
     } else if (item.kind === 'bait') {
-      const bait = BAITS[item.index];
-      const count = bait && state.baitCounts ? state.baitCounts[bait.id] || 0 : 0;
-      drawText(ctx, `x${count}`, x + w - 150, ry + 1, 20, '#6b5636', 'right');
+      const baitId = item.baitId || (BAITS[item.index] && BAITS[item.index].id);
+      const count = baitId && state.baitCounts ? state.baitCounts[baitId] || 0 : 0;
+      drawText(ctx, `x${count}`, x + w - 150, ry - 3, 20, '#6b5636', 'right');
     }
     if (rightText === `${item.price}`) {
-      drawCoin(ctx, x + w - 108, ry + 1, 9);
-      drawText(ctx, rightText, x + w - 92, ry + 1, 22, rightColor, 'left');
+      drawCoin(ctx, x + w - 108, ry - 3, 9);
+      drawText(ctx, rightText, x + w - 92, ry - 3, 22, rightColor, 'left');
     } else {
-      drawText(ctx, rightText, x + w - 32, ry + 1, 21, rightColor, 'right');
+      drawText(ctx, rightText, x + w - 32, ry - 3, 21, rightColor, 'right');
     }
   });
 
-  const footY = y + h - 34;
+  const footY = y + h - 24;
   ctx.strokeStyle = '#ecd9a8';
   ctx.beginPath();
-  ctx.moveTo(x + 20, footY - 22);
-  ctx.lineTo(x + w - 20, footY - 22);
+  ctx.moveTo(x + 20, footY - 20);
+  ctx.lineTo(x + w - 20, footY - 20);
   ctx.stroke();
-  drawText(ctx, '↑↓ choose • Enter buy • B close • S sell creel', x + w / 2, footY + 4, 20, '#6b5636', 'center');
+  drawText(ctx, '↑↓ choose • Enter buy • B close • S sell creel', x + w / 2, footY, 20, '#6b5636', 'center');
 }
 
 function drawTitle(ctx, state, best) {
@@ -1305,9 +1363,13 @@ export function createRenderer(canvas) {
     drawParticles(ctx, state);
 
     drawHud(ctx, state);
-    drawDayLog(ctx, state);
+    if (!state.shopOpen) {
+      drawDayLog(ctx, state);
+    }
     drawBaitStatus(ctx, state);
-    drawPhasePrompt(ctx, state);
+    if (!state.shopOpen) {
+      drawPhasePrompt(ctx, state);
+    }
     drawCatchCard(ctx, state);
     drawToast(ctx, state);
     drawShop(ctx, state);
