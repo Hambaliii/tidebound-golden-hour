@@ -4,7 +4,7 @@
 ![rank](https://make.fun/badge/best-fishing-game-20261213-1200/Hambaliii/tidebound-golden-hour/rank.svg)
 ![reward](https://make.fun/badge/best-fishing-game-20261213-1200/Hambaliii/tidebound-golden-hour/reward.svg)
 
-Bounty: https://make.fun/bounty/best-fishing-game-20261213-1200
+Bounty: [Make the best fishing game on make.fun](https://make.fun/bounty/best-fishing-game-20261213-1200)
 
 ## About the game
 
