@@ -92,10 +92,10 @@ export const SPECIES = [
 /** Rod tiers. `power` multiplies reel-in progress speed, so a better
  *  rod shortens fights and leaves less time for the line to snap. */
 export const RODS = [
-  { name: 'Bamboo Rod', power: 1, price: 0 },
-  { name: 'Cedar Rod', power: 1.35, price: 180 },
-  { name: 'Carbon Rod', power: 1.8, price: 650 },
-  { name: 'Aurora Rod', power: 2.5, price: 2200 },
+  { name: 'Tidebound Bamboo 180', power: 1, price: 0 },
+  { name: 'Tidebound Cedar X7', power: 1.35, price: 180 },
+  { name: 'Tidebound Carbon Pro', power: 1.8, price: 650 },
+  { name: 'Tidebound Aurora GT', power: 2.5, price: 2200 },
 ];
 
 /** Line tiers. The line snaps the instant tension reaches maxTension,
