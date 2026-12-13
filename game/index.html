@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidebound: Golden Hour Fishing</title>
+  <style>
+    /* Tidebound stage: a single full-viewport canvas on a deep-water backdrop.
+       All styling is inline so the page has zero external references. */
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #07131f;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(120% 90% at 50% 0%, #12324a 0%, #07131f 62%);
+    }
+
+    /* The logical playfield is 1280x720 (see src/config.js). The canvas keeps
+       that 16:9 ratio while filling as much of the viewport as it can. */
+    canvas#game {
+      display: block;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: auto;
+      aspect-ratio: 16 / 9;
+      background: #0b2236;
+      outline: none;
+    }
+
+    canvas#game:focus-visible {
+      outline: 2px solid #ffb703;
+      outline-offset: 2px;
+    }
+
+    /* Screen-reader-only live region: the game mirrors its status messages
+       here so catches, snaps, and day summaries are announced aloud. */
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      border: 0;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <canvas
+      id="game"
+      width="1280"
+      height="720"
+      tabindex="0"
+      aria-label="Tidebound: Golden Hour Fishing, a fishing game. Aim with the mouse, hold to charge a cast and release to throw, strike the moment the bobber dips, then reel in your catch while watching the line tension so it does not snap. Sell the day's catch, upgrade your rod, line, and bait, and beat each day's coin target before nightfall."
+    ></canvas>
+    <p id="status" role="status" aria-live="polite" class="visually-hidden"></p>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
