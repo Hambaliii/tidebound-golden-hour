@@ -65,6 +65,7 @@ function baseState(state, opts) {
   state.coins = opts.coins;
   state.rodTier = opts.rodTier != null ? opts.rodTier : 0;
   state.lineTier = opts.lineTier != null ? opts.lineTier : 0;
+  state.boatTier = opts.boatTier != null ? opts.boatTier : 0;
   state.baitId = opts.baitId || 'worm';
   state.character = opts.character || 'penguin';
   state.baitCounts = opts.baitCounts || { crumb: 5, worm: 5, shrimp: 2, lure: 0 };
@@ -76,7 +77,7 @@ function baseState(state, opts) {
   state.totalCaught = opts.totalCaught != null ? opts.totalCaught : state.caughtToday;
   state.bestKg = opts.bestKg || 0;
   state.bestName = opts.bestName || '';
-  state.aim = { x: opts.aimX != null ? opts.aimX : 820, power: 0.6 };
+  state.aim = { x: opts.aimX != null ? opts.aimX : 460, power: 0.6 };
   state.charging = false;
   state.castCharge = 0;
   state.shopOpen = false;
@@ -93,13 +94,16 @@ function baseState(state, opts) {
 }
 
 function stageCover(state) {
+  // Frame 1: bright midday reef scene, penguin on the tier-2 motor
+  // boat, marlin leaping on a taut line, day log open.
   baseState(state, {
     day: 3,
-    timeOfDay: 0.78,
+    timeOfDay: 0.45,
     weather: 'breeze',
     coins: 3240,
     rodTier: 3,
     lineTier: 1,
+    boatTier: 2,
     character: 'penguin',
     baitId: 'shrimp',
     baitCounts: { crumb: 4, worm: 6, shrimp: 3, lure: 1 },
@@ -110,7 +114,7 @@ function stageCover(state) {
     totalCaught: 23,
     bestKg: 12.4,
     bestName: 'Gilded Sturgeon',
-    aimX: 880,
+    aimX: 660,
   });
 
   const commonA = speciesByRarity('common', 0);
@@ -139,7 +143,7 @@ function stageCover(state) {
     species: marlin,
     kg: 18.6,
     value: 540,
-    x: 715,
+    x: 660,
     y: FIELD.waterY - 34,
     stamina: 46,
     progress: 58,
@@ -148,7 +152,7 @@ function stageCover(state) {
     leaping: true,
     leapTimer: 0.3,
   };
-  state.bobber = { x: 715, y: FIELD.waterY, vx: 0, vy: 0, inWater: true };
+  state.bobber = { x: 660, y: FIELD.waterY, vx: 0, vy: 0, inWater: true };
   state.message = 'A Golden Hour Marlin is on the line!';
   state.messageTimer = 4;
 }
@@ -161,6 +165,7 @@ function stageFight(state) {
     coins: 420,
     rodTier: 0,
     lineTier: 0,
+    boatTier: 1,
     character: 'tiger',
     baitId: 'worm',
     baitCounts: { crumb: 3, worm: 4, shrimp: 1, lure: 0 },
@@ -171,7 +176,7 @@ function stageFight(state) {
     totalCaught: 11,
     bestKg: 3.4,
     bestName: 'Lantern Pike',
-    aimX: 760,
+    aimX: 520,
   });
 
   const commonA = speciesByRarity('common', 0);
@@ -193,7 +198,7 @@ function stageFight(state) {
     species: pike,
     kg: 2.8,
     value: 154,
-    x: 760,
+    x: 520,
     y: FIELD.waterY + 40,
     stamina: 70,
     progress: 35,
@@ -202,7 +207,7 @@ function stageFight(state) {
     leaping: false,
     leapTimer: 0,
   };
-  state.bobber = { x: 760, y: FIELD.waterY, vx: 0, vy: 0, inWater: true };
+  state.bobber = { x: 520, y: FIELD.waterY, vx: 0, vy: 0, inWater: true };
   state.message = "It's running — ease off!";
   state.messageTimer = 4;
 }
@@ -210,11 +215,12 @@ function stageFight(state) {
 function stageShop(state) {
   baseState(state, {
     day: 4,
-    timeOfDay: 0.72,
+    timeOfDay: 0.5,
     weather: 'clear',
-    coins: 860,
+    coins: 1500,
     rodTier: 1,
     lineTier: 0,
+    boatTier: 1,
     character: 'cat',
     baitId: 'worm',
     baitCounts: { crumb: 9, worm: 7, shrimp: 2, lure: 0 },
@@ -225,7 +231,7 @@ function stageShop(state) {
     totalCaught: 29,
     bestKg: 12.4,
     bestName: 'Gilded Sturgeon',
-    aimX: 820,
+    aimX: 520,
   });
 
   const commonA = speciesByRarity('common', 0);
@@ -246,8 +252,10 @@ function stageShop(state) {
   state.phase = PHASE_IDLE;
   state.shopOpen = true;
   state.shopItems = buildShopList();
-  state.shopCursor = 3;
-  state.aim = { x: 820, power: 0.6 };
+  // Cursor on the Motor Boat row (rods 0-3, lines 4-6, boats 7-10):
+  // rowboat owned, motor boat is the affordable next upgrade.
+  state.shopCursor = 9;
+  state.aim = { x: 520, power: 0.6 };
 }
 
 function stageNight(state) {
@@ -258,6 +266,7 @@ function stageNight(state) {
     coins: 1730,
     rodTier: 2,
     lineTier: 1,
+    boatTier: 3,
     character: 'bear',
     baitId: 'lure',
     baitCounts: { crumb: 2, worm: 3, shrimp: 2, lure: 2 },
@@ -268,7 +277,7 @@ function stageNight(state) {
     totalCaught: 41,
     bestKg: 18.6,
     bestName: 'Golden Hour Marlin',
-    aimX: 640,
+    aimX: 480,
   });
 
   const commonA = speciesByRarity('common', 0);
@@ -295,7 +304,7 @@ function stageNight(state) {
     species: koi,
     kg: 3.1,
     value: 196,
-    x: 640,
+    x: 480,
     y: FIELD.waterY - 10,
     stamina: 0,
     progress: 100,
@@ -312,7 +321,7 @@ function stageNight(state) {
     kg: 3.1,
     value: 196,
   };
-  state.bobber = { x: 640, y: FIELD.waterY, vx: 0, vy: 0, inWater: true };
+  state.bobber = { x: 480, y: FIELD.waterY, vx: 0, vy: 0, inWater: true };
   state.message = 'Caught a Moonfin Koi!';
   state.messageTimer = 4;
 }

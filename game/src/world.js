@@ -9,7 +9,7 @@
 // of EVENT_* flags so callers can react without re-deriving outcomes.
 
 import {
-  FIELD, DAY_LENGTH_SEC, RARITY, SPECIES, RODS, LINES, BAITS, WEATHERS, CHARACTERS, dailyTarget,
+  FIELD, DAY_LENGTH_SEC, RARITY, SPECIES, RODS, LINES, BAITS, BOATS, WEATHERS, CHARACTERS, dailyTarget,
 } from './config.js';
 
 // Phases of the fishing state machine.
@@ -29,9 +29,11 @@ export const EVENT_ESCAPED = 8;
 export const EVENT_DAYEND = 16;
 export const EVENT_SOLD = 32;
 
-// Tuning constants.
-const ROD_TIP = { x: 300, y: 300 }; // fixed rod tip; every cast launches here
-const WATER_ZONE = { minX: FIELD.width * 0.35, maxX: FIELD.width * 0.97 };
+// Tuning constants. The fisher stands on the right-hand rock (or boat),
+// so casts fly left into the open water and hooked fish run left, away
+// from the rod.
+const ROD_TIP = { x: 1000, y: 120 }; // fixed rod tip; every cast launches here
+const WATER_ZONE = { minX: FIELD.width * 0.03, maxX: FIELD.width * 0.67 };
 const GRAVITY = 900; // px/s², for the bobber arc and splash droplets
 const CHARGE_SPEED = 1.4; // cast-charge ping-pong rate (full sweep ≈ 0.7 s)
 const BITE_WINDOW_SEC = 0.9; // time to strike once a fish bites
@@ -52,7 +54,7 @@ function findBait(baitId) {
   return BAITS.find((bait) => bait.id === baitId) || BAITS[0];
 }
 
-/** The combined shop catalogue in buyIndex order: rods, then lines,
+/** The combined shop catalogue in buyIndex order: rods, lines, boats,
  *  then bait packs. The renderer draws it; input moves a cursor over it. */
 export function buildShopList() {
   const rods = RODS.map((rod, index) => ({
@@ -63,11 +65,15 @@ export function buildShopList() {
     kind: 'line', index, name: line.name, price: line.price,
     detail: `Snaps at ${line.maxTension} tension`,
   }));
+  const boats = BOATS.map((boat, index) => ({
+    kind: 'boat', index, name: boat.name, price: boat.price,
+    detail: `Zone: ${boat.zone} · catch value ×${boat.valueMult}`,
+  }));
   const baits = BAITS.map((bait) => ({
     kind: 'bait', baitId: bait.id, name: bait.name, price: bait.price,
     detail: `+${BAIT_PACK_SIZE} bait · bite ×${bait.biteMult} · rare ×${bait.rareMult}`,
   }));
-  return [...rods, ...lines, ...baits];
+  return [...rods, ...lines, ...boats, ...baits];
 }
 
 /** Create a world. Every roll goes through the supplied seeded random
@@ -83,12 +89,12 @@ export function createWorld(random) {
       phase: PHASE_IDLE, time: 0, day: 1, timeOfDay: 0,
       weather: pickWeather(), target: dailyTarget(1),
       // Economy and gear.
-      coins: 40, rodTier: 0, lineTier: 0, baitId: 'crumb',
+      coins: 40, rodTier: 0, lineTier: 0, boatTier: 0, baitId: 'crumb',
       // Cosmetic fisher character (see CHARACTERS); no rule reads it.
       character: 'penguin',
       baitCounts: { crumb: 8, worm: 0, shrimp: 0, lure: 0 },
       // Casting: aim.x is the pointed target, aim.power the charge meter.
-      aim: { x: FIELD.width * 0.65, power: 0 },
+      aim: { x: FIELD.width * 0.35, power: 0 },
       castCharge: 0, charging: false, chargeDirection: 1,
       bobber: { x: ROD_TIP.x, y: ROD_TIP.y, vx: 0, vy: 0, inWater: false },
       // Bite timing plus the multipliers of the bait now in the water.
@@ -124,18 +130,20 @@ export function createWorld(random) {
   }
 
   /** Roll which species took the bait: base rarity weights bent by the
-   *  combined bait × weather rare multiplier, per tier exponent. */
+   *  combined bait × weather rare multiplier, per tier exponent. Only
+   *  species living in zones the current boat can reach are eligible. */
   function rollSpecies() {
     const rareMult = state.activeRareMult * state.weather.rareMult;
-    const weights = SPECIES.map((species) =>
+    const pool = SPECIES.filter((species) => (species.zone || 0) <= state.boatTier);
+    const weights = pool.map((species) =>
       RARITY[species.rarity].weight *
       Math.pow(rareMult, RARE_BOOST_EXPONENT[species.rarity]));
     let roll = random.next() * weights.reduce((sum, w) => sum + w, 0);
-    for (let i = 0; i < SPECIES.length; i += 1) {
+    for (let i = 0; i < pool.length; i += 1) {
       roll -= weights[i];
-      if (roll <= 0) return SPECIES[i];
+      if (roll <= 0) return pool[i];
     }
-    return SPECIES[0];
+    return pool[0] || SPECIES[0];
   }
 
   // --- Feedback helpers ---
@@ -255,7 +263,9 @@ export function createWorld(random) {
     const skew = random.next(); // r² weight roll: big fish stay special
     const kg = Math.round(
       (species.minKg + (species.maxKg - species.minKg) * skew * skew) * 100) / 100;
-    const value = Math.round(kg * species.coinsPerKg * (0.9 + 0.2 * random.next()));
+    const boat = BOATS[state.boatTier] || BOATS[0];
+    const value = Math.round(
+      kg * species.coinsPerKg * boat.valueMult * (0.9 + 0.2 * random.next()));
     state.fish = {
       species, speciesId: species.id, kg, value,
       x: state.bobber.x, y: FIELD.waterY + 46,
@@ -338,16 +348,16 @@ export function createWorld(random) {
     }
     if (fish.running) {
       fish.tension += (14 + 26 * fish.species.fight) * dt * (fish.stamina / 100 + 0.3);
-      fish.x += (30 + 70 * fish.species.fight) * dt;
+      fish.x -= (30 + 70 * fish.species.fight) * dt; // runs left, away from the rod
     } else {
-      fish.x -= 8 * dt;
+      fish.x += 8 * dt;
     }
     if (input.reelHeld) {
       const efficiency = fish.tension < 85 ? 1 : 0.35; // screaming line barely gains
       fish.progress += 7 * rod.power * dt * efficiency;
       fish.tension += 10 * dt;
       fish.stamina -= 6 * dt;
-      fish.x -= 18 * rod.power * dt;
+      fish.x += 18 * rod.power * dt; // reeling draws it back toward the boat
     } else {
       fish.progress -= 2.2 * dt;
       fish.tension -= 16 * dt;
@@ -355,7 +365,7 @@ export function createWorld(random) {
     fish.stamina = clamp(fish.stamina, 0, 100);
     fish.progress = clamp(fish.progress, 0, 100);
     fish.tension = clamp(fish.tension, 0, line.maxTension + 20);
-    fish.x = clamp(fish.x, WATER_ZONE.minX - 80, WATER_ZONE.maxX);
+    fish.x = clamp(fish.x, WATER_ZONE.minX, WATER_ZONE.maxX + 80);
 
     // A leap when tension first surges past 70 — drama the renderer arcs.
     if (previousTension < 70 && fish.tension >= 70 && fish.leapTimer <= 0) {
@@ -407,8 +417,9 @@ export function createWorld(random) {
   function buyItem(index) {
     const item = shopList[index];
     if (!item) return;
-    if (item.kind === 'rod' || item.kind === 'line') {
-      const ownedTier = item.kind === 'rod' ? state.rodTier : state.lineTier;
+    if (item.kind === 'rod' || item.kind === 'line' || item.kind === 'boat') {
+      const ownedTier = item.kind === 'rod' ? state.rodTier
+        : item.kind === 'line' ? state.lineTier : state.boatTier;
       if (item.index <= ownedTier) {
         setMessage(`You already own that ${item.kind} or a better one.`);
         return;
@@ -421,9 +432,13 @@ export function createWorld(random) {
       if (item.kind === 'rod') {
         state.rodTier = item.index;
         setMessage(`Bought the ${item.name}! Reel power ×${RODS[item.index].power}.`);
-      } else {
+      } else if (item.kind === 'line') {
         state.lineTier = item.index;
         setMessage(`Bought the ${item.name}! It holds ${LINES[item.index].maxTension} tension.`);
+      } else {
+        state.boatTier = item.index;
+        const boat = BOATS[item.index];
+        setMessage(`Bought the ${boat.name}! New zone unlocked: ${boat.zone} (catch value ×${boat.valueMult}).`, 4);
       }
       return;
     }
@@ -591,6 +606,7 @@ export function createWorld(random) {
   function serialize() {
     return {
       coins: state.coins, rodTier: state.rodTier, lineTier: state.lineTier,
+      boatTier: state.boatTier,
       character: state.character,
       baitCounts: { ...state.baitCounts }, baitId: state.baitId,
       day: state.day, totalCaught: state.totalCaught, bestKg: state.bestKg,
@@ -604,6 +620,7 @@ export function createWorld(random) {
     state.coins = Math.max(0, Math.floor(Number(data.coins) || 0));
     state.rodTier = clamp(Math.floor(Number(data.rodTier) || 0), 0, RODS.length - 1);
     state.lineTier = clamp(Math.floor(Number(data.lineTier) || 0), 0, LINES.length - 1);
+    state.boatTier = clamp(Math.floor(Number(data.boatTier) || 0), 0, BOATS.length - 1);
     if (data.baitCounts && typeof data.baitCounts === 'object') {
       for (const bait of BAITS) {
         state.baitCounts[bait.id] =

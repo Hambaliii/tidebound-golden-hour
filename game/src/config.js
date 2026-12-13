@@ -3,8 +3,10 @@
 // world.js reads these tables but never mutates them, so the whole game
 // can be rebalanced by editing this one file.
 
-/** Logical canvas size; the renderer scales it to fit the viewport. */
-export const FIELD = { width: 1280, height: 720, waterY: 430 };
+/** Logical canvas size; the renderer scales it to fit the viewport.
+ *  The waterline sits at about a third of the frame height so most of
+ *  the scene is the underwater reef, like a side-view aquarium. */
+export const FIELD = { width: 1280, height: 720, waterY: 252 };
 
 /** Fixed simulation step (seconds); the main loop accumulates real time
  *  and advances the world in these slices so physics stays stable. */
@@ -37,56 +39,72 @@ export const RARITY = {
  * - fight (0.2..1): drives tension build-up and pull strength in a fight.
  * - color/belly: body and belly hex colors for the drawn fish.
  * - length: base draw length in px (40..150), scaled a little by weight.
+ * - zone: minimum boat tier that can reach this species' water. Deeper
+ *   zones (unlocked by better boats) hold the richer fish.
  * - blurb: one-line flavour for the catch card and day log.
  */
 export const SPECIES = [
   // Common — the everyday catch that funds the early upgrades.
   { id: 'glassfin-minnow', name: 'Glassfin Minnow', rarity: 'common', minKg: 0.05, maxKg: 0.6,
-    coinsPerKg: 10, fight: 0.22, color: '#cfe8f5', belly: '#f2fbff', length: 48,
+    coinsPerKg: 10, fight: 0.22, color: '#cfe8f5', belly: '#f2fbff', length: 48, zone: 0,
     blurb: 'So clear you can watch its heartbeat.' },
   { id: 'amber-sunperch', name: 'Amber Sunperch', rarity: 'common', minKg: 0.1, maxKg: 1.2,
-    coinsPerKg: 11, fight: 0.28, color: '#f2a541', belly: '#ffd98a', length: 64,
+    coinsPerKg: 11, fight: 0.28, color: '#f2a541', belly: '#ffd98a', length: 64, zone: 0,
     blurb: 'It glows like bottled late-afternoon light.' },
   { id: 'copper-carp', name: 'Copper Carp', rarity: 'common', minKg: 0.3, maxKg: 3.5,
-    coinsPerKg: 10, fight: 0.32, color: '#b87333', belly: '#e8b07d', length: 96,
+    coinsPerKg: 10, fight: 0.32, color: '#b87333', belly: '#e8b07d', length: 96, zone: 0,
     blurb: 'Old dockhands swear it can hear a dropped coin.' },
   { id: 'reed-darter', name: 'Reed Darter', rarity: 'common', minKg: 0.08, maxKg: 0.8,
-    coinsPerKg: 12, fight: 0.25, color: '#6abf69', belly: '#d9f2c2', length: 56,
+    coinsPerKg: 12, fight: 0.25, color: '#6abf69', belly: '#d9f2c2', length: 56, zone: 0,
     blurb: 'It threads the reeds faster than the eye can follow.' },
   // Uncommon — a step up in both fight and payday.
   { id: 'pearl-catfish', name: 'Pearl Catfish', rarity: 'uncommon', minKg: 0.4, maxKg: 5,
-    coinsPerKg: 24, fight: 0.48, color: '#d9d3e8', belly: '#ffffff', length: 110,
+    coinsPerKg: 24, fight: 0.48, color: '#d9d3e8', belly: '#ffffff', length: 110, zone: 0,
     blurb: 'Its whiskers are tipped with tiny river pearls.' },
   { id: 'ember-trout', name: 'Ember Trout', rarity: 'uncommon', minKg: 0.3, maxKg: 3,
-    coinsPerKg: 26, fight: 0.52, color: '#e4572e', belly: '#ffb59a', length: 88,
+    coinsPerKg: 26, fight: 0.52, color: '#e4572e', belly: '#ffb59a', length: 88, zone: 1,
     blurb: 'Warm to the touch, as if it swallowed a coal.' },
   { id: 'violet-reefbass', name: 'Violet Reefbass', rarity: 'uncommon', minKg: 0.5, maxKg: 4.5,
-    coinsPerKg: 24, fight: 0.45, color: '#7b5ea7', belly: '#cbb8ff', length: 102,
+    coinsPerKg: 24, fight: 0.45, color: '#7b5ea7', belly: '#cbb8ff', length: 102, zone: 1,
     blurb: 'It haunts the purple shadows under the pier.' },
   // Rare — the fish that make a day.
   { id: 'lantern-pike', name: 'Lantern Pike', rarity: 'rare', minKg: 0.8, maxKg: 7,
-    coinsPerKg: 65, fight: 0.68, color: '#f6d365', belly: '#fff3b0', length: 130,
+    coinsPerKg: 65, fight: 0.68, color: '#f6d365', belly: '#fff3b0', length: 130, zone: 1,
     blurb: 'A living lamp that hunts the dusk shallows.' },
   { id: 'storm-eel', name: 'Storm Eel', rarity: 'rare', minKg: 0.6, maxKg: 6,
-    coinsPerKg: 70, fight: 0.72, color: '#3d5a80', belly: '#98c1d9', length: 140,
+    coinsPerKg: 70, fight: 0.72, color: '#3d5a80', belly: '#98c1d9', length: 140, zone: 2,
     blurb: 'It only rises when thunder rolls over the bay.' },
   { id: 'moonfin-koi', name: 'Moonfin Koi', rarity: 'rare', minKg: 0.4, maxKg: 5,
-    coinsPerKg: 60, fight: 0.62, color: '#e8e8f0', belly: '#ffffff', length: 108,
+    coinsPerKg: 60, fight: 0.62, color: '#e8e8f0', belly: '#ffffff', length: 108, zone: 2,
     blurb: 'Its fins shimmer like moonlight on still water.' },
   // Epic — heavy, furious, and worth a week of commons.
   { id: 'gilded-sturgeon', name: 'Gilded Sturgeon', rarity: 'epic', minKg: 2, maxKg: 14,
-    coinsPerKg: 150, fight: 0.86, color: '#d4af37', belly: '#f7e7a0', length: 148,
+    coinsPerKg: 150, fight: 0.86, color: '#d4af37', belly: '#f7e7a0', length: 148, zone: 2,
     blurb: 'Armoured in gold leaf, older than the harbour itself.' },
   { id: 'crimson-arowana', name: 'Crimson Arowana', rarity: 'epic', minKg: 1, maxKg: 7,
-    coinsPerKg: 160, fight: 0.82, color: '#c1121f', belly: '#ff8fa3', length: 132,
+    coinsPerKg: 160, fight: 0.82, color: '#c1121f', belly: '#ff8fa3', length: 132, zone: 3,
     blurb: 'A red ribbon of muscle that leaps for dragonflies.' },
   // Legendary — the two names whispered at the dock.
   { id: 'golden-hour-marlin', name: 'Golden Hour Marlin', rarity: 'legendary', minKg: 8, maxKg: 45,
-    coinsPerKg: 340, fight: 0.97, color: '#ffb703', belly: '#ffe29a', length: 150,
+    coinsPerKg: 340, fight: 0.97, color: '#ffb703', belly: '#ffe29a', length: 150, zone: 3,
     blurb: 'It surfaces only while the sun touches the water.' },
   { id: 'tidebound-leviathan', name: 'Tidebound Leviathan', rarity: 'legendary', minKg: 12, maxKg: 80,
-    coinsPerKg: 410, fight: 1, color: '#2a9d8f', belly: '#a7e8e0', length: 150,
+    coinsPerKg: 410, fight: 1, color: '#2a9d8f', belly: '#a7e8e0', length: 150, zone: 3,
     blurb: 'The bay itself, given fins and a heartbeat.' },
+];
+
+/**
+ * Boat tiers. The fisher starts on the rock (tier 0); buying a boat
+ * moves the fishing spot onto the water and unlocks a deeper zone:
+ * species whose `zone` is at most the boat tier can be hooked, and
+ * every catch sells for `valueMult` times its base value (deeper
+ * water, fresher fish, better prices at the dock).
+ */
+export const BOATS = [
+  { name: 'Rocky Perch', zone: 'Shallows', valueMult: 1, price: 0 },
+  { name: 'Wooden Rowboat', zone: 'Reef Edge', valueMult: 1.15, price: 400 },
+  { name: 'Motor Boat', zone: 'Deep Reef', valueMult: 1.3, price: 1200 },
+  { name: 'Fishing Trawler', zone: 'Abyssal Trench', valueMult: 1.5, price: 3000 },
 ];
 
 /** Rod tiers. `power` multiplies reel-in progress speed, so a better
