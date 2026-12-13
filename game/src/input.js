@@ -7,9 +7,9 @@
 //
 // Controls: mouse move = aim · mouse/Space hold = charge cast (idle)
 // or reel (fight), press = strike · R hold = reel · B/Tab/Esc = shop
-// toggle · S = sell · 1–4 = select bait · ↑/↓ = shop cursor ·
-// ←/→ = nudge aim · Enter = buy cursor item / next day / dismiss card
-// (the world applies whichever fits the current phase).
+// toggle · S = sell · 1–4 = select bait · C = change fisher character ·
+// ↑/↓ = shop cursor · ←/→ = nudge aim · Enter = buy cursor item /
+// next day / dismiss card (the world applies whichever fits the phase).
 
 import { FIELD, RODS, LINES, BAITS } from './config.js';
 
@@ -36,6 +36,7 @@ export function createInput(canvas) {
   let dismissPressedEdge = false;
   let buyIndexQueued = null;
   let selectBaitQueued = null;
+  let cycleCharacterQueued = 0; // +1 per C press, consumed by read()
   let shopCursor = 0; // navigation lives here; world gets the buyIndex
 
   /** Convert a client X coordinate into logical FIELD coordinates. */
@@ -107,6 +108,9 @@ export function createInput(canvas) {
         break;
       case 'KeyS':
         if (!event.repeat) sellPressedEdge = true;
+        break;
+      case 'KeyC':
+        if (!event.repeat) cycleCharacterQueued = 1;
         break;
       case 'Digit1': case 'Digit2': case 'Digit3': case 'Digit4':
         if (!event.repeat) selectBaitQueued = BAITS[Number(event.code.slice(-1)) - 1].id;
@@ -186,6 +190,7 @@ export function createInput(canvas) {
       sellPressed: sellPressedEdge,
       buyIndex: buyIndexQueued,
       selectBait: selectBaitQueued,
+      cycleCharacter: cycleCharacterQueued,
       nextDayPressed: nextDayPressedEdge,
       dismissPressed: dismissPressedEdge,
       shopCursor,
@@ -198,6 +203,7 @@ export function createInput(canvas) {
     dismissPressedEdge = false;
     buyIndexQueued = null;
     selectBaitQueued = null;
+    cycleCharacterQueued = 0;
     return snapshot;
   }
 

@@ -9,7 +9,7 @@
 // of EVENT_* flags so callers can react without re-deriving outcomes.
 
 import {
-  FIELD, DAY_LENGTH_SEC, RARITY, SPECIES, RODS, LINES, BAITS, WEATHERS, dailyTarget,
+  FIELD, DAY_LENGTH_SEC, RARITY, SPECIES, RODS, LINES, BAITS, WEATHERS, CHARACTERS, dailyTarget,
 } from './config.js';
 
 // Phases of the fishing state machine.
@@ -84,6 +84,8 @@ export function createWorld(random) {
       weather: pickWeather(), target: dailyTarget(1),
       // Economy and gear.
       coins: 40, rodTier: 0, lineTier: 0, baitId: 'crumb',
+      // Cosmetic fisher character (see CHARACTERS); no rule reads it.
+      character: 'penguin',
       baitCounts: { crumb: 8, worm: 0, shrimp: 0, lure: 0 },
       // Casting: aim.x is the pointed target, aim.power the charge meter.
       aim: { x: FIELD.width * 0.65, power: 0 },
@@ -525,6 +527,19 @@ export function createWorld(random) {
     if (Number.isInteger(input.shopCursor)) {
       state.shopCursor = clamp(input.shopCursor, 0, shopList.length - 1);
     }
+    // Fisher character selection (cosmetic): direct set or cycle,
+    // honoured in every phase including the shop and title staging.
+    if (typeof input.setCharacter === 'string' &&
+        CHARACTERS.some((c) => c.id === input.setCharacter)) {
+      state.character = input.setCharacter;
+    }
+    if (input.cycleCharacter) {
+      const idx = CHARACTERS.findIndex((c) => c.id === state.character);
+      const stepBy = input.cycleCharacter > 0 ? 1 : -1;
+      const next = CHARACTERS[(idx + stepBy + CHARACTERS.length) % CHARACTERS.length];
+      state.character = next.id;
+      setMessage(`${next.name} takes the rod!`, 2);
+    }
     // The shop may only open from the dock (idle) or the catch card.
     if (input.toggleShop && (state.phase === PHASE_IDLE || state.phase === PHASE_CAUGHT)) {
       state.shopOpen = !state.shopOpen;
@@ -576,6 +591,7 @@ export function createWorld(random) {
   function serialize() {
     return {
       coins: state.coins, rodTier: state.rodTier, lineTier: state.lineTier,
+      character: state.character,
       baitCounts: { ...state.baitCounts }, baitId: state.baitId,
       day: state.day, totalCaught: state.totalCaught, bestKg: state.bestKg,
       bestName: state.bestName, bestStreak: state.bestStreak,
@@ -595,6 +611,8 @@ export function createWorld(random) {
       }
     }
     state.baitId = BAITS.some((bait) => bait.id === data.baitId) ? data.baitId : 'crumb';
+    state.character = CHARACTERS.some((c) => c.id === data.character)
+      ? data.character : 'penguin';
     state.day = Math.max(1, Math.floor(Number(data.day) || 1));
     state.totalCaught = Math.max(0, Math.floor(Number(data.totalCaught) || 0));
     state.bestKg = Math.max(0, Number(data.bestKg) || 0);

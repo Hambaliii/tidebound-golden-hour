@@ -98,6 +98,17 @@ export const RODS = [
   { name: 'Tidebound Aurora GT', power: 2.5, price: 2200 },
 ];
 
+/** Playable fisher characters. Purely cosmetic: every fisher casts,
+ *  fights, and earns identically. The renderer draws each one
+ *  procedurally; `accent` tints the picker ring and name plate. */
+export const CHARACTERS = [
+  { id: 'penguin', name: 'Penguin', accent: '#ffb703' },
+  { id: 'cat', name: 'Cat', accent: '#ff8c2e' },
+  { id: 'lion', name: 'Lion', accent: '#d9a83f' },
+  { id: 'tiger', name: 'Tiger', accent: '#e4572e' },
+  { id: 'bear', name: 'Bear', accent: '#8a5a33' },
+];
+
 /** Line tiers. The line snaps the instant tension reaches maxTension,
  *  so stronger line buys headroom against epic and legendary runs. */
 export const LINES = [

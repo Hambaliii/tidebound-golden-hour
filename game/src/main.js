@@ -2,7 +2,7 @@
 // Wires the simulation (world), input, and renderer together. Supports
 // ?seed= for deterministic runs and ?shot= for screenshot staging.
 
-import { SAVE_KEY, STEP } from './config.js';
+import { SAVE_KEY, STEP, CHARACTERS } from './config.js';
 import { createRandom } from './random.js';
 import {
   createWorld,
@@ -237,6 +237,13 @@ function startGame() {
     const input = inputApi.read();
 
     if (screen === SCREEN_TITLE) {
+      // C cycles the fisher on the title picker without starting play.
+      if (input.cycleCharacter) {
+        const idx = CHARACTERS.findIndex((c) => c.id === state.character);
+        const next = CHARACTERS[(idx + 1 + CHARACTERS.length) % CHARACTERS.length];
+        state.character = next.id;
+        setStatus(`${next.name} selected — click or press Space to fish.`);
+      }
       if (input.castDown || input.castPressed || input.strikePressed) {
         ensureAudio();
         screen = SCREEN_PLAY;
@@ -261,6 +268,7 @@ function startGame() {
         input.sellPressed = false;
         input.nextDayPressed = false;
         input.dismissPressed = false;
+        input.cycleCharacter = 0;
         if (input.buyIndex != null && input.buyIndex >= 0) input.buyIndex = -1;
         firstStep = false;
       }

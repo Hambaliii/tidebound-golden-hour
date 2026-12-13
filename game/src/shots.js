@@ -66,6 +66,7 @@ function baseState(state, opts) {
   state.rodTier = opts.rodTier != null ? opts.rodTier : 0;
   state.lineTier = opts.lineTier != null ? opts.lineTier : 0;
   state.baitId = opts.baitId || 'worm';
+  state.character = opts.character || 'penguin';
   state.baitCounts = opts.baitCounts || { crumb: 5, worm: 5, shrimp: 2, lure: 0 };
   state.caughtToday = opts.caughtToday || 0;
   state.dayValue = opts.dayValue || 0;
@@ -96,9 +97,10 @@ function stageCover(state) {
     day: 3,
     timeOfDay: 0.78,
     weather: 'breeze',
-    coins: 1240,
-    rodTier: 1,
+    coins: 3240,
+    rodTier: 3,
     lineTier: 1,
+    character: 'penguin',
     baitId: 'shrimp',
     baitCounts: { crumb: 4, worm: 6, shrimp: 3, lure: 1 },
     caughtToday: 7,
@@ -159,6 +161,7 @@ function stageFight(state) {
     coins: 420,
     rodTier: 0,
     lineTier: 0,
+    character: 'tiger',
     baitId: 'worm',
     baitCounts: { crumb: 3, worm: 4, shrimp: 1, lure: 0 },
     caughtToday: 4,
@@ -212,6 +215,7 @@ function stageShop(state) {
     coins: 860,
     rodTier: 1,
     lineTier: 0,
+    character: 'cat',
     baitId: 'worm',
     baitCounts: { crumb: 9, worm: 7, shrimp: 2, lure: 0 },
     caughtToday: 5,
@@ -242,7 +246,7 @@ function stageShop(state) {
   state.phase = PHASE_IDLE;
   state.shopOpen = true;
   state.shopItems = buildShopList();
-  state.shopCursor = 2;
+  state.shopCursor = 3;
   state.aim = { x: 820, power: 0.6 };
 }
 
@@ -254,6 +258,7 @@ function stageNight(state) {
     coins: 1730,
     rodTier: 2,
     lineTier: 1,
+    character: 'bear',
     baitId: 'lure',
     baitCounts: { crumb: 2, worm: 3, shrimp: 2, lure: 2 },
     caughtToday: 9,
